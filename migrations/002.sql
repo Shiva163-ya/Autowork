@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS recordings(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ uid INTEGER NOT NULL REFERENCES users(id),
+ actions TEXT NOT NULL,
+ created REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS recordings_owner ON recordings(uid);

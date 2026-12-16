@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8" />
+<style>
+  body {
+    margin: 0;
+    font: 15px system-ui;
+    color: #dce5ff;
+  }
+  label {
+    display: block;
+  }
+  select,
+  button {
+    font: inherit;
+    background: #1e304f;
+    color: white;
+    padding: 10px;
+    border: 1px solid #465e86;
+    border-radius: 9px;
+    margin: 6px 0 14px;
+    width: 100%;
+  }
+  button {
+    background: #71ead3;
+    color: #10283b;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  output {
+    color: #71ead3;
+  }
+</style>
+<label
+  >Employee<select id="employee">
+    <option>Asha</option>
+    <option>Ravi</option>
+    <option>Neha</option>
+  </select></label
+>
+<label
+  >Team<select id="team">
+    <option>Engineering</option>
+    <option>Finance</option>
+    <option>Support</option>
+  </select></label
+>
+<button id="assign">Assign locally</button><output id="receipt"></output>
+<script>
+  const employee = document.querySelector("#employee"),
+    team = document.querySelector("#team"),
+    receipt = document.querySelector("#receipt");
+  document.querySelector("#assign").onclick = () =>
+    (receipt.textContent = employee.value + " → " + team.value);
+</script>

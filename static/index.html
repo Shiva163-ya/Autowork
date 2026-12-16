@@ -1,0 +1,447 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ObserveAI Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #090e1c;
+        color: #e8edf9;
+        font: 15px system-ui;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        background: #7566ff;
+        color: white;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 18px;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      input {
+        display: block;
+        width: 100%;
+        background: #111a30;
+        color: white;
+        border: 1px solid #34415d;
+        padding: 13px;
+        border-radius: 9px;
+        margin: 12px 0;
+      }
+      aside {
+        width: 230px;
+        position: fixed;
+        height: 100vh;
+        padding: 28px;
+        background: #10172a;
+        border-right: 1px solid #26324a;
+      }
+      aside p {
+        color: #aab6d2;
+        margin: 28px 0;
+      }
+      aside .nav-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 22px 0;
+      }
+      aside .nav-button,
+      aside #logout {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: #c5cfE6;
+      }
+      aside .nav-button:hover {
+        background: #19233a;
+        border-color: #33415f;
+        color: #ffffff;
+      }
+      aside #logout {
+        margin-top: 8px;
+        background: #6351e2;
+        text-align: center;
+        color: #ffffff;
+      }
+      main {
+        margin-left: 230px;
+        padding: 38px;
+        max-width: 1450px;
+      }
+      h1 {
+        font-size: 36px;
+        margin: 10px 0;
+      }
+      small,
+      .muted {
+        color: #aab6d2;
+      }
+      .hero {
+        background: linear-gradient(115deg, #242354, #152a43);
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid #454b77;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+        margin: 24px 0;
+      }
+      .panel {
+        background: #121b30;
+        border: 1px solid #29354e;
+        border-radius: 16px;
+        padding: 22px;
+      }
+      .metric {
+        font-size: 36px;
+        font-weight: 700;
+        margin: 12px 0;
+      }
+      #auth {
+        max-width: 430px;
+        margin: 12vh auto;
+        padding: 32px;
+      }
+      a {
+        color: #a9a0ff;
+      }
+      li {
+        margin: 9px 0;
+      }
+      #notice {
+        white-space: pre-wrap;
+        color: #b9c7e7;
+      }
+      #workspace[hidden],
+      #auth[hidden] {
+        display: none;
+      }
+      dialog {
+        background: #152039;
+        color: white;
+        border: 1px solid #536183;
+        border-radius: 16px;
+        max-width: 480px;
+      }
+      dialog::backdrop {
+        background: #0009;
+      }
+      @media (max-width: 700px) {
+        aside {
+          position: static;
+          width: auto;
+          height: auto;
+        }
+        aside p {
+          display: none;
+        }
+        aside .nav-buttons {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        aside .nav-button,
+        aside #logout {
+          text-align: center;
+        }
+        main {
+          margin: 0;
+          padding: 18px;
+        }
+      }
+      iframe {
+        width: 100%;
+        height: 252px;
+        border: 0;
+      }
+      #mode {
+        font: 15px system-ui;
+        display: inline-block;
+        background: #0a1326;
+        padding: 6px 12px;
+        border-radius: 30px;
+      }
+      #events,
+      ul {
+        max-height: 185px;
+        overflow: auto;
+      }
+      #events li[draggable="true"] {
+        cursor: grab;
+      }
+      button {
+        margin: 3px;
+        background: #6351e2;
+      }
+      #pause,
+      #discard,
+      #stop {
+        background: #283856;
+      }
+      #studio {
+        background: linear-gradient(125deg, #18284a, #10182c);
+        border-color: #375577;
+      }
+      #feedback,
+      a {
+        color: #82e7dc;
+      }
+      dialog {
+        max-height: 80vh;
+        overflow: auto;
+      }
+      #history .panel {
+        margin-bottom: 10px;
+      }
+      details {
+        padding: 14px 0;
+        border-top: 1px solid #385075;
+      }
+      summary {
+        cursor: pointer;
+        color: #92e9d7;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="auth" class="panel">
+      <small>OBSERVE / INTELLIGENCE</small>
+      <h1>Welcome to Studio</h1>
+      <p class="muted">Your private automation workspace.</p>
+      <form id="login">
+        <input id="email" type="email" placeholder="Email" required /><input
+          id="password"
+          type="password"
+          placeholder="Password (10+ characters)"
+          required
+        /><button>Sign in</button>
+        <button type="button" id="register">Create account</button>
+      </form>
+      <p id="authmsg" role="status"></p>
+    </section>
+    <section id="workspace" hidden>
+      <aside>
+        <h2>◈ ObserveAI</h2>
+        <small>STUDIO / V2.0</small>
+        <nav class="nav-buttons" aria-label="Workspace sections">
+          <button class="nav-button" type="button" data-target="workspace">Overview</button>
+          <button class="nav-button" type="button" data-target="studio">Recording Studio</button>
+          <button class="nav-button" type="button" data-target="library">Workflow library</button>
+          <button class="nav-button" type="button" data-target="history">Execution history</button>
+        </nav>
+        <button id="logout">Sign out</button>
+      </aside>
+      <main>
+        <div class="hero">
+          <small>INTELLIGENT AUTOMATION WORKSPACE</small>
+          <h1>Automate with confidence.</h1>
+          <p>Validate, approve and execute repeatable workflows.</p>
+        </div>
+        <div class="grid" id="metrics"></div>
+        <section id="studio" class="panel">
+          <small>RECORDING STUDIO &nbsp; / &nbsp; LOCAL SANDBOX</small>
+          <h2>Teach an assignment <span id="mode" role="status">Idle</span></h2>
+          <p class="muted">
+            Only choices and clicks inside this sample form are recorded. Start
+            with a fresh form, select a team and click Assign locally.
+          </p>
+          <button id="start">Start recording</button>
+          <button id="pause" disabled>Pause</button>
+          <button id="stop" disabled>Stop</button>
+          <button id="discard" disabled>Discard</button>
+          <div class="grid">
+            <div>
+              <iframe
+                title="Synthetic employee assignments"
+                id="demo"
+                src="/static/form.html"
+                inert
+              ></iframe>
+            </div>
+            <div>
+              <strong>Action timeline</strong>
+              <ol id="events"></ol>
+              <button id="save" disabled>Generate workflow</button>
+            </div>
+          </div>
+          <p id="feedback" role="status"></p>
+          <details>
+            <summary>Draft from instructions · local rules</summary>
+            <input
+              id="instruction"
+              maxlength="150"
+              placeholder="Assign Neha to Finance"
+            /><button id="draft">Create draft</button>
+            <p id="hint"></p>
+          </details>
+          <details id="patterns">
+            <summary>Compare saved demonstrations</summary>
+            <div id="matches"></div>
+          </details>
+        </section>
+        <h2 id="library">Workflow library</h2>
+        <div class="grid" id="workflows"></div>
+        <p id="notice" role="status"></p>
+        <h2>Execution history</h2>
+        <div id="history"></div>
+      </main>
+    </section>
+    <dialog id="review">
+      <h2>Review workflow</h2>
+      <div id="reviewbody"></div>
+      <button id="approve">Approve & run</button>
+      <button id="cancel">Cancel</button>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let token;
+      async function api(path, body) {
+        let r = await fetch(
+          "/api/" + path,
+          body === undefined
+            ? {}
+            : {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              },
+        );
+        let d = await r.json();
+        if (!r.ok)
+          throw Error(
+            typeof d.detail === "string" ? d.detail : "Request failed",
+          );
+        return d;
+      }
+      function node(tag, text, parent, cls) {
+        let e = document.createElement(tag);
+        e.textContent = text;
+        if (cls) e.className = cls;
+        parent.append(e);
+        return e;
+      }
+      async function refresh() {
+        let d = await api("dashboard");
+        $("auth").hidden = true;
+        $("workspace").hidden = false;
+        for (let id of ["metrics", "workflows", "history"])
+          $(id).replaceChildren();
+        for (let [k, v] of [
+          ["Workflows", Object.keys(d.workflows).length],
+          ["Total executions", d.runs.length],
+          ["Successful", d.runs.filter((r) => r.status === "Completed").length],
+          ["Failed", d.runs.filter((r) => r.status === "Failed").length],
+        ]) {
+          let p = node("div", "", $("metrics"), "panel");
+          node("small", k, p);
+          node("div", v, p, "metric");
+        }
+        for (let [id, w] of Object.entries(d.workflows)) {
+          let p = node("div", "", $("workflows"), "panel");
+          node("small", id + " · " + w.risk, p);
+          node("h3", w.name, p);
+          let ul = node("ul", "", p);
+          w.steps.forEach((s) => node("li", s, ul));
+          if (id.startsWith("rec-")) {
+            let link = node("a", "Workflow JSON", p);
+            link.href = "/api/recordings/" + id;
+            link.target = "_blank";
+            node("br", "", p);
+          }
+          node("button", "Review & run", p).onclick = async () => {
+            try {
+              let x = await api("validate", { workflow: id });
+              token = x.token;
+              $("reviewbody").replaceChildren();
+              node("p", x.name, $("reviewbody"));
+              x.steps.forEach((s) => node("p", s, $("reviewbody")));
+              $("review").showModal();
+            } catch (e) {
+              $("notice").textContent = e.message;
+            }
+          };
+        }
+        for (let r of d.runs) {
+          let p = node("div", "", $("history"), "panel");
+          node("strong", r.workflow + " · " + r.status, p);
+          node("p", r.detail, p);
+          if (r.workflow === "excel" && r.status === "Completed") {
+            let a = node("a", "Download Excel report", p);
+            a.href = "/api/report/" + r.id;
+          }
+        }
+        if (!d.runs.length)
+          node(
+            "p",
+            "No executions yet. Run a workflow to begin.",
+            $("history"),
+            "muted",
+          );
+      }
+      async function auth(register) {
+        try {
+          let x = { email: $("email").value, password: $("password").value };
+          if (register) await api("register", x);
+          await api("login", x);
+          await refresh();
+        } catch (e) {
+          $("authmsg").textContent = e.message;
+        }
+      }
+      $("login").onsubmit = (e) => {
+        e.preventDefault();
+        auth(false);
+      };
+      $("register").onclick = () => auth(true);
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.onclick = () => {
+          $(button.dataset.target).scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        };
+      });
+      $("logout").onclick = async () => {
+        await api("logout", {});
+        location.reload();
+      };
+      $("cancel").onclick = () => {
+        $("review").close();
+        token = null;
+      };
+      $("approve").onclick = async () => {
+        $("approve").disabled = true;
+        try {
+          let x = await api("run", { token });
+          $("review").close();
+          $("notice").textContent = x.status + ": " + x.detail;
+          await refresh();
+        } catch (e) {
+          $("notice").textContent = e.message;
+          $("review").close();
+        } finally {
+          $("approve").disabled = false;
+          token = null;
+        }
+      };
+      refresh().catch(() => {});
+    </script>
+    <script src="/static/studio.js"></script>
+  </body>
+</html>
