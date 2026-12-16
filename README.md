@@ -1,4 +1,5 @@
-# ObserveAI 2.0 • Recording Studio
+<<<<<<< HEAD
+# Autowork • ObserveAI 2.0 • Recording Studio
 
 A local FastAPI and SQLite research prototype. Demonstrate an assignment on a synthetic employee form, review the recorded sequence and replay it in an isolated Chromium page. No real employee data is updated.
 
@@ -58,3 +59,6 @@ Observed 6 passed in 6.65 seconds with two dependency deprecation warnings (AnyI
 - If Chromium fails, rerun the browser install command in this environment. The Linux fallback looks for chromium on PATH. If the browser opens early refresh after Uvicorn starts. For port conflicts use --port 8001 and open the matching address.
 - Optional local Docker smoke test uses docker build -t observe-local . then docker run --rm observe-local python -c "import app; app.health()". Container defaults to loopback inside the container. Use the Windows instructions for desktop access.
 - Next priority is an opt-in Gemini draft provider with synthetic inputs, schema validation, offline fallback and measured accuracy against the local grammar. Keep execution separate from planning.
+=======
+# Autowork
+>>>>>>> origin/main
